@@ -149,7 +149,7 @@ public class NovaExploraria extends BaseCapitalIndustry {
         if(!canSentExpedition())return;
         setAmountOfExpeditions(amountOfExpeditions+1);
 
-        CampaignFleetAPI fleet = createTechHunter(FleetTypes.SCAVENGER_MEDIUM,market.getStarSystem().getLocation(), null, market, false, Misc.random);
+        CampaignFleetAPI fleet = createTechHunter(FleetTypes.SCAVENGER_MEDIUM,market.getLocationInHyperspace(), null, market, false, Misc.random);
         fleet.setFaction(Factions.PLAYER);
         fleet.setNoFactionInName(true);
         fleet.setName("Nova Exploraria Expedition Fleet");
@@ -174,7 +174,7 @@ public class NovaExploraria extends BaseCapitalIndustry {
     public void sentTechHunterFleet(int expectedMonths){
         if(!canSentExpedition())return;
 
-        CampaignFleetAPI fleet = createTechHunter(FleetTypes.SCAVENGER_LARGE,market.getStarSystem().getLocation(), null, market, false, Misc.random);
+        CampaignFleetAPI fleet = createTechHunter(FleetTypes.SCAVENGER_LARGE,market.getLocationInHyperspace(), null, market, false, Misc.random);
         fleet.setNoFactionInName(true);
         fleet.setName("Nova Exploraria Tech Hunters Fleet");
         Long seed = new Random().nextLong();
@@ -195,7 +195,7 @@ public class NovaExploraria extends BaseCapitalIndustry {
     }
     public void sentAbyssDivers(int expectedMonths){
         if(!canSentExpedition())return;
-        CampaignFleetAPI fleet = createTechHunter(FleetTypes.SCAVENGER_LARGE,market.getStarSystem().getLocation(), null, market, false, Misc.random);
+        CampaignFleetAPI fleet = createTechHunter(FleetTypes.SCAVENGER_LARGE,market.getLocationInHyperspace(), null, market, false, Misc.random);
         fleet.setNoFactionInName(true);
         fleet.setName("Nova Exploraria Abyss Delvers");
         Long seed = new Random().nextLong();

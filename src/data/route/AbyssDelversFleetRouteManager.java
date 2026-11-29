@@ -200,7 +200,7 @@ public class AbyssDelversFleetRouteManager extends TechHuntersFleetRouteManager 
         cargo.addAll(found);
         if(monthsBeingOnExpedition>=expectedMonths){
             fleet.clearAssignments();
-            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, trueSource,100000, "Returning to "+trueSource.getStarSystem().getName());
+            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, trueSource,100000, "Returning to "+trueSource.getContainingLocation().getName());
         }
         else{
             pickWorldForTechMining(false);
@@ -215,7 +215,7 @@ public class AbyssDelversFleetRouteManager extends TechHuntersFleetRouteManager 
             fleet.clearAssignments();
             intelAbyss.retreat = true;
             fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, trueSource, 100000,
-                    "Retreating in fear toward " + trueSource.getStarSystem().getName());
+                    "Retreating in fear toward " + trueSource.getContainingLocation().getName());
             cargo.clear();
 
         }

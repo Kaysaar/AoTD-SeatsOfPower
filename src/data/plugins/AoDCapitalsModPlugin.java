@@ -30,6 +30,7 @@ import data.scripts.listeners.FactionHistoryUpdateListener;
 import data.scripts.listeners.FactionMonthlyUpdateListenner;
 import data.scripts.managers.*;
 import data.scripts.models.TimelineEventType;
+import data.scripts.policies.RapidIndustrialization;
 import data.scripts.patrolfleet.everyframe.AoTDPatrolManagerMover;
 import data.scripts.patrolfleet.managers.AoTDFactionPatrolsManager;
 import data.scripts.patrolfleet.managers.PatrolTemplateManager;
@@ -86,6 +87,7 @@ public class AoDCapitalsModPlugin extends BaseModPlugin {
         }
 
         Global.getSector().getListenerManager().addListener(new CapitalReapplyListener(), true);
+        Global.getSector().getListenerManager().addListener(new RapidIndustrialization(), true);
         addTransientScripts();
         TimelineListenerManager.getInstance().setNeedsResetAfterInterval(true);
         if (newGame) {

@@ -12,9 +12,31 @@ import data.scripts.managers.AoTDFactionManager;
 import data.scripts.models.BaseFactionPolicy;
 import data.scripts.models.TimelineEventType;
 
-import java.util.List;
+import kaysaar.bmo.listeners.BuildingMenuListener;
 
-public class RapidIndustrialization extends BaseFactionPolicy {
+import java.util.HashSet;
+
+public class RapidIndustrialization extends BaseFactionPolicy implements BuildingMenuListener {
+    private static final float CONSTRUCTION_SPEED_BONUS = 0.5f;
+
+    private boolean affectsIndustry(Industry industry) {
+        return industry instanceof BaseIndustry && !Industries.POPULATION.equals(industry.getId());
+    }
+
+    @Override
+    public HashSet<String> addBuildingsToBeHidden(MarketAPI market) {
+        return new HashSet<>();
+    }
+
+    @Override
+    public float getIndustryConstructionSpeedBonus(Industry ind, MarketAPI market, boolean isForUpgrade) {
+        if (affectsIndustry(ind) && market.isInEconomy() && market.getFaction().isPlayerFaction()
+                && !market.hasTag("nex_playerOutpost") && AoTDFactionManager.getInstance().doesHavePolicyEnabled("aotd_rapid")) {
+            return CONSTRUCTION_SPEED_BONUS;
+        }
+        return 0f;
+    }
+
     @Override
     public void createTooltipDescription(TooltipMakerAPI tooltip) {
         tooltip.addPara("Increase market upkeep multiplier by %s", 0f, Misc.getNegativeHighlightColor(), "1.5").setAlignment(Alignment.MID);
@@ -34,15 +56,15 @@ public class RapidIndustrialization extends BaseFactionPolicy {
     @Override
     public void advance(float amount) {
         super.advance(amount);
-        AoTDFactionManager.getMarketsUnderPlayer().forEach(x->{
-            List<Industry> industries = x.getIndustries().stream().filter(y->!y.getId().equals(Industries.POPULATION)&&(y.isUpgrading()||y.isBuilding())).toList();
-            for (Industry industry : industries) {
-                if(industry instanceof BaseIndustry){
-                    ((BaseIndustry) industry).setBuildProgress(((BaseIndustry) industry).getBuildProgress()+ Global.getSector().getClock().convertToDays(amount));
+        float bonusDays = Global.getSector().getClock().convertToDays(amount) * CONSTRUCTION_SPEED_BONUS;
+        for (MarketAPI market : AoTDFactionManager.getMarketsUnderPlayer()) {
+            for (Industry industry : market.getIndustries()) {
+                if (affectsIndustry(industry) && (industry.isUpgrading() || industry.isBuilding())) {
+                    BaseIndustry base = (BaseIndustry) industry;
+                    base.setBuildProgress(base.getBuildProgress() + bonusDays);
                 }
             }
-        });
-
+        }
     }
     @Override
     public void applyForMarket(MarketAPI x) {

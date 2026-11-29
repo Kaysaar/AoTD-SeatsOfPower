@@ -1,7 +1,7 @@
 package data.listeners.timeline;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.LocationAPI;
+import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin;
 import com.fs.starfarer.api.impl.campaign.intel.misc.GateHaulerIntel;
 import data.listeners.timeline.models.BaseOneTimeListener;
@@ -25,9 +25,10 @@ public class GateHaulerWitness extends BaseOneTimeListener {
         for (IntelInfoPlugin gate : gates) {
             if (gate instanceof GateHaulerIntel) {
                 if (((GateHaulerIntel) gate).getAction() != null && ((GateHaulerIntel) gate).getAction() == GateHaulerIntel.GateHaulerAction.INBOUND) {
-                    LocationAPI location = ((GateHaulerIntel) gate).getGateHauler().getContainingLocation();
-                    Global.getSector().getEconomy().getMarkets(location).stream().filter(x -> x.getFaction() != null && x.getFaction().isPlayerFaction()).findFirst().ifPresent(x -> {
-                        BaseFactionTimelineEvent event = new GateHaulerWitnessed(((GateHaulerIntel) gate).getGateHauler().getStarSystem().getBaseName());
+                    StarSystemAPI system = ((GateHaulerIntel) gate).getGateHauler().getStarSystem();
+                    if (system == null) continue;
+                    Global.getSector().getEconomy().getMarkets(system).stream().filter(x -> x.getFaction() != null && x.getFaction().isPlayerFaction()).findFirst().ifPresent(x -> {
+                        BaseFactionTimelineEvent event = new GateHaulerWitnessed(system.getBaseName());
                         AoTDFactionManager.getInstance().addEventToTimeline(event);
                         finish(event);
                     });

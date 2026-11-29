@@ -36,6 +36,7 @@ public class AoTDSopMisc {
     public static boolean startAttack(MarketAPI source,MarketAPI target, StarSystemAPI system, Random random, FleetGroupIntel.FGIEventListener listener,boolean isLuddite) {
         //System.out.println("RANDOM: " + random.nextLong());
 
+        if (system == null) return false;
         GenericRaidFGI.GenericRaidParams params = new GenericRaidFGI.GenericRaidParams(new Random(random.nextLong()), false);
         params.raidParams.raidActionText = "Deploying democracy at high velocity.";
         params.makeFleetsHostile = false;

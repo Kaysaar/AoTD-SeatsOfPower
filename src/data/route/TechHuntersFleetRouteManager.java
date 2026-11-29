@@ -168,11 +168,11 @@ public class TechHuntersFleetRouteManager extends RouteFleetAssignmentAI impleme
 
         if (target == null) {
             fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, trueSource, 10000,
-                    "Returning to " + trueSource.getStarSystem().getName());
+                    "Returning to " + trueSource.getContainingLocation().getName());
         } else {
             float travelDays = RouteLocationCalculator.getTravelDays(fleet, target) * 2.5f;
             fleet.addAssignment(FleetAssignment.GO_TO_LOCATION, target, travelDays,
-                    "Traveling to " + target.getStarSystem().getName());
+                    "Traveling to " + target.getContainingLocation().getName());
 
             fleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, target,
                     MathUtils.getRandomNumberInRange(12f, 20f), "Scavenging Ruins", new Script() {
@@ -265,7 +265,7 @@ public class TechHuntersFleetRouteManager extends RouteFleetAssignmentAI impleme
         cargo.addAll(found);
         if(monthsBeingOnExpedition>=expectedMonths){
             fleet.clearAssignments();
-            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, trueSource,10000, "Returning to "+trueSource.getStarSystem().getName());
+            fleet.addAssignment(FleetAssignment.GO_TO_LOCATION_AND_DESPAWN, trueSource,10000, "Returning to "+trueSource.getContainingLocation().getName());
 
         }
     }
