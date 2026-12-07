@@ -12,6 +12,7 @@ import data.ui.basecomps.ExtendUIPanelPlugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class FactionCycleShowcase implements ExtendUIPanelPlugin {
 
@@ -28,6 +29,7 @@ public class FactionCycleShowcase implements ExtendUIPanelPlugin {
         }
 
     }
+    private final Consumer<BaseFactionTimelineEvent> onSelect;
     CustomPanelAPI mainPanel;
     CustomPanelAPI contentPanel;
     CycleTimelineEvents events;
@@ -41,6 +43,11 @@ public class FactionCycleShowcase implements ExtendUIPanelPlugin {
     }
 
     public FactionCycleShowcase(CycleTimelineEvents timeline, float height) {
+        this(timeline, height, null);
+    }
+
+    public FactionCycleShowcase(CycleTimelineEvents timeline, float height, Consumer<BaseFactionTimelineEvent> onSelect) {
+        this.onSelect = onSelect;
         events = timeline;
         float width = calculateUILength();
         mainPanel = Global.getSettings().createCustom(width,height,this);
@@ -74,7 +81,8 @@ public class FactionCycleShowcase implements ExtendUIPanelPlugin {
                 CustomPanelAPI row = Global.getSettings().createCustom(NoticeableEventComponent.width,calculateHeightForRow(picked),null);
                 float currY = 0;
                 for (int i = 0; i < picked; i++) {
-                    row.addComponent(new NoticeableEventComponent(column.eventsInSameDayAndMonth.get(index)).getMainPanel()).inTL(0,currY);
+                    BaseFactionTimelineEvent event = column.eventsInSameDayAndMonth.get(index);
+                    row.addComponent(new NoticeableEventComponent(event, onSelect == null ? null : () -> onSelect.accept(event)).getMainPanel()).inTL(0,currY);
                     currY+=NoticeableEventComponent.height+spacerBetweenEventsInOneLine;
                     index++;
                 }

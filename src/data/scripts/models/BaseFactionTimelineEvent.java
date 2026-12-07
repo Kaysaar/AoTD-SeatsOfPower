@@ -104,7 +104,11 @@ public class BaseFactionTimelineEvent {
         EventOccuredIntel intel = new EventOccuredIntel(this);
         Global.getSector().getIntelManager().addIntel(intel);
         intel.endAfterDelay(5f);
-        AoTDFactionManager.getInstance().addXP((int) (BaseFactionTimelineEvent.multiplier*getPointsForGoal()*10));
+        grantFactionXP();
+    }
+
+    public void grantFactionXP() {
+        AoTDFactionManager.getInstance().addXP(multiplier * getPointsForGoal() * 10);
     }
 
     public int getCycle() {

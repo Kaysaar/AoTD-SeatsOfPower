@@ -23,7 +23,8 @@ public class DefeatMajorFactionCrisisEvent extends BaseFactionTimelineEvent {
 
     @Override
     public String getImagePath() {
-        return Global.getSector().getFaction(entityId).getLogo();
+        var faction = Global.getSector().getFaction(entityId);
+        return faction == null ? Global.getSettings().getFactionSpec(entityId).getLogo() : faction.getLogo();
     }
 
     @Override

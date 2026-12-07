@@ -19,7 +19,14 @@ public class NoticeableEventComponent implements ExtendUIPanelPlugin {
     BaseFactionTimelineEvent timelineEvent;
     public static float width = 300;
     public static float height = 150;
+    private final Runnable onSelect;
+
     public NoticeableEventComponent(BaseFactionTimelineEvent event){
+        this(event, null);
+    }
+
+    public NoticeableEventComponent(BaseFactionTimelineEvent event, Runnable onSelect){
+        this.onSelect = onSelect;
         mainPanel = Global.getSettings().createCustom(width,height,this);
         timelineEvent = event;
         createUI();
@@ -34,9 +41,13 @@ public class NoticeableEventComponent implements ExtendUIPanelPlugin {
         viewer.setAlphaMult(1f);
         CampaignClockAPI clock = Global.getSector().getClock();
         tooltip.addCustom(viewer.getComponentPanel(),0f).getPosition().inTL(0,0);
+        if (onSelect != null) tooltip.setActionListenerDelegate((ignored, source) -> {
+            ((ButtonAPI) source).setChecked(false);
+            onSelect.run();
+        });
         ButtonAPI button = tooltip.addAreaCheckbox("",null, Misc.getBasePlayerColor(),Misc.getDarkPlayerColor(),Misc.getBrightPlayerColor(),contentPanel.getPosition().getWidth(),contentPanel.getPosition().getHeight(),0f);
         button.getPosition().inTL(0,0);;
-        button.setClickable(false);
+        button.setClickable(onSelect != null);
         tooltip.setParaFont(Fonts.ORBITRON_20AA);
         LabelAPI labelAPI = tooltip.addPara(timelineEvent.getTitleOfEvent(), Misc.getTooltipTitleAndLightHighlightColor(),0f);
         labelAPI.getPosition().inTL(0,2);

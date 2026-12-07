@@ -18,6 +18,7 @@ import data.ui.basecomps.RightMouseTooltipMoverV2;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
@@ -29,6 +30,7 @@ import java.nio.ByteBuffer;
 
 public class FactionTimelineViewerComponent implements ExtendUIPanelPlugin {
     public CustomPanelAPI mainPanel;
+    private final Consumer<BaseFactionTimelineEvent> onSelect;
     CustomPanelAPI dummy;
     UILinesRenderer renderer;
     RightMouseTooltipMoverV2 mover;
@@ -52,7 +54,19 @@ public class FactionTimelineViewerComponent implements ExtendUIPanelPlugin {
     private Object exportOutFile;
     private String exportPath;
 
+    private final List<CycleTimelineEvents> preview;
+
     public FactionTimelineViewerComponent(float width, float height) {
+        this(width, height, null);
+    }
+
+    public FactionTimelineViewerComponent(float width, float height, List<CycleTimelineEvents> preview) {
+        this(width, height, preview, null);
+    }
+
+    public FactionTimelineViewerComponent(float width, float height, List<CycleTimelineEvents> preview, Consumer<BaseFactionTimelineEvent> onSelect) {
+        this.onSelect = onSelect;
+        this.preview = preview;
         renderer = new UILinesRenderer(0f);
         mainPanel = Global.getSettings().createCustom(width, height, this);
         interceptor = new RightMouseInterceptor();
@@ -92,12 +106,12 @@ public class FactionTimelineViewerComponent implements ExtendUIPanelPlugin {
         right = tooltip.addButton(">", ">", Misc.getBasePlayerColor(), Misc.getDarkPlayerColor(), Alignment.MID, CutStyle.NONE, 20, 40, 0f);
         farLeft = tooltip.addButton("<<", "<<", Misc.getBasePlayerColor(), Misc.getDarkPlayerColor(), Alignment.MID, CutStyle.NONE, 20, 40, 0f);
         farRight = tooltip.addButton(">>", ">>", Misc.getBasePlayerColor(), Misc.getDarkPlayerColor(), Alignment.MID, CutStyle.NONE, 20, 40, 0f);
-        takeScreenshot = tooltip.addButton("Export Timeline to Png", ">>", Misc.getBasePlayerColor(), Misc.getDarkPlayerColor(), Alignment.MID, CutStyle.NONE, 170, 40, 0f);
+        if (preview == null) takeScreenshot = tooltip.addButton("Export Timeline to Png", ">>", Misc.getBasePlayerColor(), Misc.getDarkPlayerColor(), Alignment.MID, CutStyle.NONE, 170, 40, 0f);
         left.getPosition().inTL(mainPanel.getPosition().getCenterX()-left.getPosition().getWidth()-10, mainPanel.getPosition().getHeight()-left.getPosition().getHeight()-5);
         right.getPosition().inTL(mainPanel.getPosition().getCenterX()+right.getPosition().getWidth()+10, mainPanel.getPosition().getHeight()-right.getPosition().getHeight()-5);
         farRight.getPosition().rightOfMid(right,5);
         farLeft.getPosition().leftOfMid(left,5);
-        takeScreenshot.getPosition().inTL(mainPanel.getPosition().getWidth()-takeScreenshot.getPosition().getWidth()-5,mainPanel.getPosition().getHeight()-right.getPosition().getHeight()-5);
+        if (takeScreenshot != null) takeScreenshot.getPosition().inTL(mainPanel.getPosition().getWidth()-takeScreenshot.getPosition().getWidth()-5,mainPanel.getPosition().getHeight()-right.getPosition().getHeight()-5);
         tooltip.setHeightSoFar(0f);
         mover.setBorders(-dummy.getPosition().getWidth() + mainPanel.getPosition().getWidth(), 0);
         mover.setCurrOffset(0f);
@@ -112,10 +126,14 @@ public class FactionTimelineViewerComponent implements ExtendUIPanelPlugin {
             dummy.removeComponent(content);
         }
         float calWidth = 25;
-        AoTDFactionManager.getInstance().getCycles().forEach(x->x.getEventsDuringCycle().forEach(BaseFactionTimelineEvent::updateDataUponEntryOfUI));
+        List<CycleTimelineEvents> cycles = preview;
+        if (cycles == null) {
+            cycles = AoTDFactionManager.getInstance().getCycles();
+            cycles.forEach(x -> x.getEventsDuringCycle().forEach(BaseFactionTimelineEvent::updateDataUponEntryOfUI));
+        }
         ArrayList<FactionCycleShowcase> generatedShowcases = new ArrayList<>();
-        for (CycleTimelineEvents cycle : AoTDFactionManager.getInstance().getCycles()) {
-            FactionCycleShowcase showcase = new FactionCycleShowcase(cycle,dummy.getPosition().getHeight());
+        for (CycleTimelineEvents cycle : cycles) {
+            FactionCycleShowcase showcase = new FactionCycleShowcase(cycle,dummy.getPosition().getHeight(), onSelect);
             generatedShowcases.add(showcase);
             calWidth+=showcase.getGeneratedWidth()+FactionCycleShowcase.spacerBetweenEvents;
         }

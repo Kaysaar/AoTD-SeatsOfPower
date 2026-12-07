@@ -22,7 +22,7 @@ public class TriTachyonFendingOffAttacks extends DefeatMajorFactionCrisisEvent {
     public void createDetailedTooltipOnHover(TooltipMakerAPI tooltip) {
         super.createDetailedTooltipOnHover(tooltip);
         tooltip.addPara(
-                "Despite waves of commerce raiders, mercenary fleets, and economic pressure, %s held firm. Through decisive strikes and persistent resistance, the player’s faction made continued aggression too costly for Tri-Tachyon. Though no deal was signed, their attempts to destabilize player colonies were effectively shut down.",
+                "Despite waves of commerce raiders, mercenary fleets, and economic pressure, %s held firm. Through decisive strikes and persistent resistance, the defenders made continued aggression too costly for Tri-Tachyon. Its raids on their colonies ended without a deal.",
                 5f,
                 Misc.getHighlightColor(),
                 Global.getSector().getPlayerFaction().getDisplayNameLong()

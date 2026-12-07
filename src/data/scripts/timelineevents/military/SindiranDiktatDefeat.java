@@ -22,7 +22,7 @@ public class SindiranDiktatDefeat extends DefeatMajorFactionCrisisEvent {
     public void createDetailedTooltipOnHover(TooltipMakerAPI tooltip) {
         super.createDetailedTooltipOnHover(tooltip);
         tooltip.addPara(
-                "The Sindrian Diktat, enraged by %s’s rise in fuel production, launched raids and eventually a full expedition in an effort to reassert dominance over the sector's fuel economy. However, the player’s defenses held fast. The expedition was defeated, and with it, the Diktat’s monopoly ambitions were dealt a major blow.",
+                "The Sindrian Diktat, enraged by %s’s rise in fuel production, launched raids and eventually a full expedition in an effort to reassert dominance over the sector's fuel economy. The defenders held fast. The expedition was defeated, and with it, the Diktat’s monopoly ambitions were dealt a major blow.",
                 5f,
                 Misc.getHighlightColor(),
                 Global.getSector().getPlayerFaction().getDisplayNameLong()
