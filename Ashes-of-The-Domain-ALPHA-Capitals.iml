@@ -14,5 +14,15 @@
     <orderEntry type="library" name="IndEvo" level="project" />
     <orderEntry type="library" name="bmo" level="project" />
     <orderEntry type="library" name="AoTDToolboxTheory" level="project" />
+    <orderEntry type="module-library" scope="PROVIDED">
+      <library name="Hands of Demiurge">
+        <CLASSES><root url="jar://$MODULE_DIR$/../Ashes of the Domain - Hands of Demiurge/jars/HandsOfDemiurge.jar!/" /></CLASSES>
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library" scope="PROVIDED">
+      <library name="Dreams of Past">
+        <CLASSES><root url="jar://$MODULE_DIR$/../Ashes of  The Domain - Dreams of Past/jars/Cryos.jar!/" /></CLASSES>
+      </library>
+    </orderEntry>
   </component>
 </module>

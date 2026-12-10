@@ -122,6 +122,7 @@ public class AoDCapitalsModPlugin extends BaseModPlugin {
 
     @Override
     public void onApplicationLoad() throws Exception {
+        if (Global.getSettings().getModManager().isModEnabled("aotd_hod")) data.demiurge.history.HistoryTab.register();
         PatrolTemplateManager.ensureFileExists();
         AmbitionSpecManager.loadSpecs();
         GrandWonderTypeManager.addNewSpec(new SeatOfPowerProjects());
