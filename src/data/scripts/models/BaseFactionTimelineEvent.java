@@ -10,6 +10,20 @@ import data.scripts.managers.AoTDFactionManager;
 import java.util.ArrayList;
 
 public class BaseFactionTimelineEvent {
+
+    public boolean isFactionWideHistoryEvent() {
+        return false;
+    }
+
+    public boolean showHistoryNote() {
+        return true;
+    }
+
+    public boolean grantsXPOnOccurrence() {
+        return true;
+    }
+
+
     public static int multiplier = 3;
     public int cycle;
     public int day;

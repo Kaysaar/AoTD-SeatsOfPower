@@ -1,14 +1,19 @@
 package data.listeners.timeline;
 
 import com.fs.starfarer.api.util.Misc;
-import data.listeners.timeline.models.BaseOneTimeListener;
+import data.listeners.timeline.models.HistoryEventListener;
 import data.scripts.managers.AoTDFactionManager;
 import data.scripts.models.BaseFactionTimelineEvent;
 import data.scripts.timelineevents.research_explo.ParadiseColonizationEvent;
 
-public class ParadiseColonyListener extends BaseOneTimeListener {
+public class ParadiseColonyListener extends HistoryEventListener {
     public ParadiseColonyListener(String memoryFlagToCheck) {
         super(memoryFlagToCheck);
+    }
+
+    @Override
+    public BaseFactionTimelineEvent createHistoryEvent(String entityId, String systemName) {
+        return new ParadiseColonizationEvent(entityId);
     }
 
     @Override
@@ -25,7 +30,7 @@ public class ParadiseColonyListener extends BaseOneTimeListener {
                     .filter(x -> Misc.getPlanetSurveyClass(x.getPlanetEntity()).equals("Class V"))
                     .findFirst()
                     .ifPresent(x -> {
-                        BaseFactionTimelineEvent event = new ParadiseColonizationEvent(x.getPlanetEntity().getId());
+                        BaseFactionTimelineEvent event = createHistoryEvent(x.getPlanetEntity().getId(), null);
                         AoTDFactionManager.getInstance().addEventToTimeline(event);
                         finish(event);
                     });

@@ -1,9 +1,11 @@
 package data.listeners.timeline.models;
 
+import com.fs.starfarer.api.Global;
+import data.scripts.models.BaseFactionTimelineEvent;
 import data.scripts.managers.AoTDFactionManager;
 import data.scripts.timelineevents.templates.FirstIndustryEvent;
 
-public class FirstIndustryListener extends BaseOneTimeListener {
+public class FirstIndustryListener extends HistoryEventListener {
     String industryID;
     int romanNumeral;
     FirstIndustryEvent event;
@@ -24,18 +26,25 @@ public class FirstIndustryListener extends BaseOneTimeListener {
         this.romanNumeral = 0;
     }
     @Override
+    public BaseFactionTimelineEvent createHistoryEvent(String entityId, String systemName) {
+        if (Global.getSettings().getIndustrySpec(industryID) == null) return null;
+        return industryEvent(entityId);
+    }
+
+    private FirstIndustryEvent industryEvent(String entityId) {
+        if (event == null) return new FirstIndustryEvent(industryID, entityId);
+        event.initEntityMemory(entityId);
+        return event;
+    }
+
+    @Override
     public void advanceImpl(float amount) {
         AoTDFactionManager.getMarketsUnderPlayer().stream()
                 .filter(x->x.hasIndustry(industryID)&&x.getIndustry(industryID).isFunctional())
                 .findFirst()
                 .ifPresent(x -> {
                     
-                    if(this.event==null){
-                        event = new FirstIndustryEvent(industryID,x.getPrimaryEntity().getId());
-                    }
-                    else{
-                        event.initEntityMemory(x.getPrimaryEntity().getId());
-                    }
+                    event = industryEvent(x.getPrimaryEntity().getId());
                     AoTDFactionManager.getInstance().addEventToTimeline(event);
                     finish(event);
                 });

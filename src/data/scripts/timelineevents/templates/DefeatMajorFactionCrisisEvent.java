@@ -8,6 +8,13 @@ import data.scripts.models.TimelineEventType;
 
 public class DefeatMajorFactionCrisisEvent extends BaseFactionTimelineEvent {
 
+    @Override
+    public boolean isFactionWideHistoryEvent() {
+        return true;
+    }
+
+
+
     public DefeatMajorFactionCrisisEvent(String factionId){
         this.entityId = factionId;
     }

@@ -1,8 +1,9 @@
 package data.ui.timeline;
 
 import ashlib.data.plugins.ui.models.resizable.ImageViewer;
+import ashlib.data.plugins.ui.models.resizable.PartialImageViewer;
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.campaign.CampaignClockAPI;
+import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.*;
 import com.fs.starfarer.api.util.Misc;
@@ -31,16 +32,26 @@ public class NoticeableEventComponent implements ExtendUIPanelPlugin {
         timelineEvent = event;
         createUI();
     }
+    public static CustomPanelAPI createArtwork(float width, float height, String path) {
+        SpriteAPI sprite = Global.getSettings().getSprite(path);
+        if (sprite == null) return Global.getSettings().createCustom(width, height, null);
+        float sourceWidth = sprite.getWidth();
+        float sourceHeight = sprite.getHeight();
+        PartialImageViewer viewer = new PartialImageViewer(width, height, path, sourceWidth, sourceHeight);
+        float scale = Math.min(sourceWidth / width, sourceHeight / height);
+        float cropWidth = width * scale;
+        float cropHeight = height * scale;
+        viewer.setRegion((sourceWidth - cropWidth) / 2f, (sourceHeight - cropHeight) / 2f, cropWidth, cropHeight);
+        return viewer.getComponentPanel();
+    }
+
     public void createUI(){
         if(contentPanel!=null){
             mainPanel.removeComponent(contentPanel);
         }
         contentPanel = Global.getSettings().createCustom(mainPanel.getPosition().getWidth(),mainPanel.getPosition().getHeight(),null);
         TooltipMakerAPI tooltip = contentPanel.createUIElement(contentPanel.getPosition().getWidth(),contentPanel.getPosition().getHeight(),false);
-        ImageViewer viewer = new ImageViewer(contentPanel.getPosition().getWidth(),contentPanel.getPosition().getHeight(), timelineEvent.getImagePath());
-        viewer.setAlphaMult(1f);
-        CampaignClockAPI clock = Global.getSector().getClock();
-        tooltip.addCustom(viewer.getComponentPanel(),0f).getPosition().inTL(0,0);
+        tooltip.addCustom(createArtwork(contentPanel.getWidth(), contentPanel.getHeight(), timelineEvent.getImagePath()),0f).getPosition().inTL(0,0);
         if (onSelect != null) tooltip.setActionListenerDelegate((ignored, source) -> {
             ((ButtonAPI) source).setChecked(false);
             onSelect.run();

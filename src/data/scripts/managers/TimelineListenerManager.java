@@ -1,5 +1,7 @@
 package data.scripts.managers;
 
+import data.listeners.timeline.models.BaseOneTimeListener;
+import data.scripts.timeline.TimelineEventManager;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.impl.campaign.intel.BaseIntelPlugin;
@@ -61,9 +63,7 @@ public class TimelineListenerManager implements EveryFrameScript {
                 needsResetAfterInterval = false;
                 AoTDFactionManager.getInstance().advance(0);
                 Global.getSector().getEconomy().nextStep();
-                pruneAllListeners();
-                transientListeners.addAll(listenersInQueue);
-                listenersInQueue.clear();
+                rebuildListeners();
             }
             Iterator iter = Global.getSector().getIntelManager().getIntel(EventOccuredIntel.class).iterator();
             ArrayList<BaseIntelPlugin>temp = new ArrayList<>();
@@ -80,6 +80,16 @@ public class TimelineListenerManager implements EveryFrameScript {
 
         }
     }
+    void rebuildListeners() {
+        var registered = TimelineEventManager.getInstance().getCampaignListeners();
+        if (listenersInQueue == null) listenersInQueue = new ArrayList<>();
+        listenersInQueue.removeIf(listener -> listener instanceof BaseOneTimeListener once && registered.containsKey(once.memoryFlagToCheck));
+        registered.values().forEach(this::addNewListener);
+        pruneAllListeners();
+        transientListeners.addAll(listenersInQueue);
+        listenersInQueue.clear();
+    }
+
     public void executeAllListeners(float amount) {
         if (!AoTDFactionManager.getMarketsUnderPlayer().isEmpty()) {
             transientListeners.forEach(x -> x.advance(amount));

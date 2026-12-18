@@ -11,6 +11,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 public class MonopolyEvent extends BaseFactionTimelineEvent {
+
+    @Override
+    public boolean isFactionWideHistoryEvent() {
+        return true;
+    }
+
+
     ArrayList<String> commoditiesForMonopoly;
     TimelineEventType typeOfMonopoly;
     public static int threshold = 30;

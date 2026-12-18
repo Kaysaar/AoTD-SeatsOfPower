@@ -4,7 +4,7 @@ import data.scripts.managers.AoTDFactionManager;
 import data.scripts.models.BaseFactionTimelineEvent;
 import data.scripts.timelineevents.templates.FirstSizeReach;
 
-public class FirstSizeColonyListener extends BaseOneTimeListener {
+public class FirstSizeColonyListener extends HistoryEventListener {
     int checkedSizeFor;
     int romanNumeral;
     public FirstSizeColonyListener(String memoryFlagToCheck, int size,int numberForTitle) {
@@ -14,12 +14,17 @@ public class FirstSizeColonyListener extends BaseOneTimeListener {
     }
 
     @Override
+    public BaseFactionTimelineEvent createHistoryEvent(String entityId, String systemName) {
+        return new FirstSizeReach(entityId, checkedSizeFor, romanNumeral);
+    }
+
+    @Override
     public void advanceImpl(float amount) {
         AoTDFactionManager.getMarketsUnderPlayer().stream()
                 .filter(x->x.getSize()>=checkedSizeFor)
                 .findFirst()
                 .ifPresent(x -> {
-                    BaseFactionTimelineEvent event = new FirstSizeReach(x.getPrimaryEntity().getId(),checkedSizeFor,romanNumeral);
+                    BaseFactionTimelineEvent event = createHistoryEvent(x.getPrimaryEntity().getId(), null);
                     AoTDFactionManager.getInstance().addEventToTimeline(event);
                     finish(event);
                 });

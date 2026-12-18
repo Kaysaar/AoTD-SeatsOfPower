@@ -11,6 +11,13 @@ import data.scripts.models.TimelineEventType;
 import java.awt.*;
 
 public class FactionExpansionEvent extends BaseFactionTimelineEvent {
+
+    @Override
+    public boolean isFactionWideHistoryEvent() {
+        return true;
+    }
+
+
     public int combinedMarketSize;
     public FactionExpansionEvent(int marketSize, int romanNumeral) {
         combinedMarketSize = marketSize;

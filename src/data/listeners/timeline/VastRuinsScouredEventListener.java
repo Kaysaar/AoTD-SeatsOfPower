@@ -1,17 +1,23 @@
 package data.listeners.timeline;
 
+import data.scripts.models.BaseFactionTimelineEvent;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
-import data.listeners.timeline.models.BaseOneTimeListener;
+import data.listeners.timeline.models.HistoryEventListener;
 import data.scripts.managers.AoTDFactionManager;
 import data.scripts.timelineevents.research_explo.VastRuinsScouredEvent;
 
 import static com.fs.starfarer.api.impl.campaign.ids.Stats.TECH_MINING_MULT;
 
-public class VastRuinsScouredEventListener extends BaseOneTimeListener {
+public class VastRuinsScouredEventListener extends HistoryEventListener {
     public VastRuinsScouredEventListener(String memoryFlagToCheck) {
         super(memoryFlagToCheck);
+    }
+
+    @Override
+    public BaseFactionTimelineEvent createHistoryEvent(String entityId, String systemName) {
+        return new VastRuinsScouredEvent(entityId);
     }
 
     @Override
@@ -21,7 +27,7 @@ public class VastRuinsScouredEventListener extends BaseOneTimeListener {
                 .filter(x -> getTechMiningMult(x) < 0.25f)
                 .findFirst()
                 .ifPresent(x -> {
-                    addEvent(new VastRuinsScouredEvent(x.getPlanetEntity().getId()));
+                    addEvent(createHistoryEvent(x.getPlanetEntity().getId(), null));
                 });
     }
 
